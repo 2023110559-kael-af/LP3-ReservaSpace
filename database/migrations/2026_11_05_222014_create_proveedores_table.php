@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('proveedores', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('nombre_comercial');
+            $table->string('ruc', 11)->nullable();
+            $table->string('telefono')->nullable();
+            $table->string('estado')->default('activo');
         });
     }
 

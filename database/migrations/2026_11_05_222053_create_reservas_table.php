@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('reservas', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('espacio_id')->constrained('espacios')->cascadeOnDelete();
+            $table->dateTime('fecha_inicio');
+            $table->dateTime('fecha_fin');
+            $table->decimal('total', 8, 2);
+            $table->string('estado')->default('pendiente');
         });
     }
 

@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('sedes', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('proveedor_id')->constrained('proveedores')->cascadeOnDelete();
+            $table->string('nombre');
+            $table->string('direccion');
+            $table->string('ciudad')->default('Huánuco');
+            $table->string('estado')->default('activa');
         });
     }
 
