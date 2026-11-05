@@ -59,4 +59,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
     }
+
+    public $timestams = false;
+
+    public function isAdmin(): bool{
+        return $this->role === 'admin';
+    }
+    public function isProveedor(): bool{
+            return $this->role === 'proveedor';
+        }
+    public function isCliente(): bool{
+            return $this->role === 'cliente';
+        }
 }
+
+
+
+
+
+
+
+
+
