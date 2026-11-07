@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ProveedorController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,9 +41,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Rutas para cliente
     Route::middleware('role:cliente')->prefix('cliente')->name('cliente.')->group(function () {
-        Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
-        Route::get('/catalogo', fn () => view('dashboard'))->name('catalogo');
-        Route::get('/reservas', fn () => view('dashboard'))->name('reservas');
+        Route::get('/dashboard', [ClienteController::class, 'dashboard'])->name('dashboard');
+        Route::get('/catalogo', [ClienteController::class, 'catalogo'])->name('catalogo');
+        Route::get('/reservas', [ClienteController::class, 'reservas'])->name('reservas');
+        Route::get('/reservas/solicitar', [ClienteController::class, 'solicitarReserva'])->name('reservas.solicitar');
+        Route::post('/reservas', [ClienteController::class, 'storeReserva'])->name('reservas.store');
     });
 });
 
