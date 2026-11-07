@@ -11,22 +11,47 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                @if (auth()->check() && auth()->user()->isAdmin())
+                    <flux:sidebar.group heading="Administración" class="grid">
+                        <flux:sidebar.item icon="home" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
+                            {{ __('Panel Principal') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="users" :href="route('admin.usuarios')" :current="request()->routeIs('admin.usuarios*')" wire:navigate>
+                            {{ __('Gestión de Usuarios') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @elseif (auth()->check() && auth()->user()->isProveedor())
+                    <flux:sidebar.group heading="Mi Negocio" class="grid">
+                        <flux:sidebar.item icon="home" :href="route('proveedor.dashboard')" :current="request()->routeIs('proveedor.dashboard')" wire:navigate>
+                            {{ __('Panel Principal') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="building-office" :href="route('proveedor.espacios')" :current="request()->routeIs('proveedor.espacios*')" wire:navigate>
+                            {{ __('Mis Espacios') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="plus-circle" :href="route('proveedor.espacios.crear')" :current="request()->routeIs('proveedor.espacios.crear')" wire:navigate>
+                            {{ __('Publicar Espacio') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @else
+                    <flux:sidebar.group heading="Mi Portal" class="grid">
+                        <flux:sidebar.item icon="home" :href="route('cliente.dashboard')" :current="request()->routeIs('cliente.dashboard')" wire:navigate>
+                            {{ __('Mi Panel') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="magnifying-glass" :href="route('cliente.catalogo')" :current="request()->routeIs('cliente.catalogo*')" wire:navigate>
+                            {{ __('Catálogo') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar" :href="route('cliente.reservas')" :current="request()->routeIs('cliente.reservas*')" wire:navigate>
+                            {{ __('Mis Reservas') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
+                <flux:sidebar.item icon="folder-git-2" href="https://github.com/2023110559-kael-af/LP3-ReservaSpace" target="_blank">
+                    {{ __('Repositorio') }}
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
