@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProveedorController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -31,8 +32,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Rutas para proveedor
     Route::middleware('role:proveedor')->prefix('proveedor')->name('proveedor.')->group(function () {
-        Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
-        Route::get('/espacios', fn () => view('dashboard'))->name('espacios');
+        Route::get('/dashboard', [ProveedorController::class, 'dashboard'])->name('dashboard');
+        Route::get('/espacios', [ProveedorController::class, 'espacios'])->name('espacios');
+        Route::get('/espacios/crear', [ProveedorController::class, 'crearEspacio'])->name('espacios.crear');
+        Route::post('/espacios', [ProveedorController::class, 'storeEspacio'])->name('espacios.store');
     });
 
     // Rutas para cliente
