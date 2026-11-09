@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -22,8 +23,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Rutas para administrador
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
-        Route::get('/usuarios', fn () => view('dashboard'))->name('usuarios');
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/usuarios', [AdminController::class, 'usuarios'])->name('usuarios');
+        Route::get('/usuarios/crear', [AdminController::class, 'crearUsuario'])->name('usuarios.crear');
+        Route::post('/usuarios', [AdminController::class, 'storeUsuario'])->name('usuarios.store');
     });
 
     // Rutas para proveedor
