@@ -14,6 +14,7 @@ class Espacio extends Model
         'tipo',
         'capacidad',
         'precio_por_hora',
+        'descripcion',
         'estado',
     ];
 

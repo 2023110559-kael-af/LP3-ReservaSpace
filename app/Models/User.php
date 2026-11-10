@@ -69,8 +69,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             return $this->role === 'proveedor';
         }
     public function isCliente(): bool{
-            return $this->role === 'cliente';
-        }
+        return $this->role === 'cliente';
+    }
+
+    public function reservas()
+    {
+        return $this->hasMany(Reserva::class);
+    }
 }
 
 

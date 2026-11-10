@@ -13,7 +13,10 @@ class Reserva extends Model
         'espacio_id',
         'fecha_inicio',
         'fecha_fin',
+        'horas',
         'total',
+        'metodo_pago',
+        'comentarios',
         'estado',
     ];
 
