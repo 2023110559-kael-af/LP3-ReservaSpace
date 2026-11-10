@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Espacio;
+use App\Models\Reserva;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ClienteController extends Controller
@@ -9,21 +12,21 @@ class ClienteController extends Controller
     // Panel de bienvenida y resumen del cliente
     public function dashboard()
     {
+        $user = auth()->user();
+        $reservas = $user->reservas()->with('espacio.sede')->latest('id')->get();
+
         $stats = [
-            'reservas_activas' => 2,
-            'reservas_completadas' => 7,
-            'horas_reservadas' => 14,
+            'reservas_activas' => $reservas->whereIn('estado', ['confirmada', 'pendiente'])->count(),
+            'reservas_completadas' => $reservas->where('estado', 'completada')->count(),
+            'horas_reservadas' => (int) $reservas->sum('horas'),
         ];
 
-        $proximasReservas = [
-            ['id' => 201, 'espacio' => 'Cancha Sintética El Gol', 'sede' => 'Sede Amarilis', 'fecha' => '10/11/2026 19:00 - 21:00', 'total' => '100.00', 'estado' => 'confirmada'],
-            ['id' => 202, 'espacio' => 'Coworking Espacio Creativo', 'sede' => 'Sede Pillco Marca', 'fecha' => '13/11/2026 14:00 - 17:00', 'total' => '75.00', 'estado' => 'confirmada'],
-        ];
+        $proximasReservas = $reservas->take(5);
 
         return view('cliente.dashboard', compact('stats', 'proximasReservas'));
     }
 
-    // Catalogo de espacios disponibles para alquilar
+    // Catalogo de espacios disponibles para alquilar (Pendiente para conectar a BD en la universidad)
     public function catalogo()
     {
         $espacios = [
@@ -39,41 +42,62 @@ class ClienteController extends Controller
     // Formulario para solicitar una reserva
     public function solicitarReserva(Request $request)
     {
-        $espacios = [
-            1 => 'Cancha Sintética El Gol (S/ 50.00/h)',
-            2 => 'Sala de Conferencias Huánuco (S/ 80.00/h)',
-            3 => 'Auditorio Los Incas (S/ 150.00/h)',
-            4 => 'Coworking Espacio Creativo (S/ 25.00/h)',
-        ];
-
+        $espacios = Espacio::with('sede')->where('estado', 'disponible')->orderBy('nombre')->get();
         $espacioSeleccionado = $request->query('espacio_id');
 
         return view('cliente.solicitar-reserva', compact('espacios', 'espacioSeleccionado'));
     }
 
-    // Procesamiento simulado de la reserva
+    // Procesamiento y guardado real de la reserva en base de datos
     public function storeReserva(Request $request)
     {
-        $request->validate([
-            'espacio_id' => 'required|integer',
-            'fecha' => 'required|date',
+        $validated = $request->validate([
+            'espacio_id' => 'required|integer|exists:espacios,id',
+            'fecha' => 'required|date|after_or_equal:today',
             'hora_inicio' => 'required',
             'horas' => 'required|integer|min:1|max:8',
-            'metodo_pago' => 'required|string',
+            'metodo_pago' => 'required|string|in:yape,transferencia,efectivo',
+            'comentarios' => 'nullable|string|max:500',
+        ], [
+            'espacio_id.required' => 'Debes seleccionar un espacio disponible.',
+            'espacio_id.exists' => 'El espacio seleccionado no existe en el sistema.',
+            'fecha.required' => 'La fecha de uso es obligatoria.',
+            'fecha.after_or_equal' => 'La fecha no puede ser anterior al día de hoy.',
+            'hora_inicio.required' => 'Debes indicar una hora de inicio.',
+            'horas.required' => 'La duración es requerida.',
+            'horas.min' => 'La duración mínima es de 1 hora.',
+            'horas.max' => 'La duración máxima permitida es de 8 horas.',
+            'metodo_pago.required' => 'Selecciona un método de pago.',
         ]);
 
-        return redirect()->route('cliente.reservas')->with('status', 'Tu reserva ha sido solicitada con exito (simulacion Hito 1).');
+        $espacio = Espacio::findOrFail($validated['espacio_id']);
+
+        $fechaInicio = Carbon::parse($validated['fecha'] . ' ' . $validated['hora_inicio']);
+        $fechaFin = (clone $fechaInicio)->addHours((int) $validated['horas']);
+        $total = $espacio->precio_por_hora * (int) $validated['horas'];
+
+        $reserva = Reserva::create([
+            'user_id' => auth()->id(),
+            'espacio_id' => $espacio->id,
+            'fecha_inicio' => $fechaInicio,
+            'fecha_fin' => $fechaFin,
+            'horas' => (int) $validated['horas'],
+            'total' => $total,
+            'metodo_pago' => $validated['metodo_pago'],
+            'comentarios' => $validated['comentarios'] ?? null,
+            'estado' => 'confirmada',
+        ]);
+
+        return redirect()->route('cliente.reservas')->with(
+            'status',
+            "¡Tu reserva #{$reserva->id} para \"{$espacio->nombre}\" fue registrada exitosamente por un total de S/ " . number_format($total, 2) . "!"
+        );
     }
 
-    // Tabla con el historial de reservas del cliente
+    // Tabla con el historial de reservas del cliente (conectado a BD)
     public function reservas()
     {
-        $reservas = [
-            ['id' => 201, 'espacio' => 'Cancha Sintética El Gol', 'sede' => 'Sede Amarilis', 'fecha' => '10/11/2026 19:00', 'horas' => 2, 'total' => '100.00', 'estado' => 'confirmada'],
-            ['id' => 202, 'espacio' => 'Coworking Espacio Creativo', 'sede' => 'Sede Pillco Marca', 'fecha' => '13/11/2026 14:00', 'horas' => 3, 'total' => '75.00', 'estado' => 'confirmada'],
-            ['id' => 203, 'espacio' => 'Sala de Conferencias Huánuco', 'sede' => 'Sede Central', 'fecha' => '02/11/2026 10:00', 'horas' => 2, 'total' => '160.00', 'estado' => 'completada'],
-            ['id' => 204, 'espacio' => 'Auditorio Los Incas', 'sede' => 'Sede Amarilis', 'fecha' => '20/11/2026 09:00', 'horas' => 4, 'total' => '600.00', 'estado' => 'pendiente'],
-        ];
+        $reservas = auth()->user()->reservas()->with('espacio.sede')->latest('id')->get();
 
         return view('cliente.reservas', compact('reservas'));
     }
