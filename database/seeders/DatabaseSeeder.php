@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '938859291',
             'role' => 'admin',
             'estado' => 'activo',
+            'email_verified_at' => Carbon::now(),
             'password' => Hash::make('password123'),
         ]);
 
@@ -31,6 +32,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '987654321',
             'role' => 'proveedor',
             'estado' => 'activo',
+            'email_verified_at' => Carbon::now(),
             'password' => Hash::make('password123'),
         ]);
 
@@ -40,6 +42,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '912345678',
             'role' => 'cliente',
             'estado' => 'activo',
+            'email_verified_at' => Carbon::now(),
             'password' => Hash::make('password123'),
         ]);
 
