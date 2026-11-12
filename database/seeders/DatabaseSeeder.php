@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::create([
             'name' => 'Administrador Sistema',
             'email' => 'admin@reservaspace.com',
+            'email_verified_at' => now(),
             'telefono' => '938859291',
             'role' => 'admin',
             'estado' => 'activo',
@@ -29,6 +30,7 @@ class DatabaseSeeder extends Seeder
         $userProveedor = User::create([
             'name' => 'Proveedor Espacios',
             'email' => 'proveedor@reservaspace.com',
+            'email_verified_at' => now(),
             'telefono' => '987654321',
             'role' => 'proveedor',
             'estado' => 'activo',
@@ -39,6 +41,7 @@ class DatabaseSeeder extends Seeder
         $cliente = User::create([
             'name' => 'Marco Antonio Acosta Falcón',
             'email' => 'cliente@reservaspace.com',
+            'email_verified_at' => now(),
             'telefono' => '912345678',
             'role' => 'cliente',
             'estado' => 'activo',
