@@ -120,4 +120,33 @@ class ClienteController extends Controller
 
         return view('cliente.reservas', compact('reservas'));
     }
+
+    // Cancelar una reserva si pertenece al usuario y esta activa
+    public function cancelarReserva(Reserva $reserva)
+    {
+        abort_unless($reserva->user_id === auth()->id(), 403, 'No tienes permiso para cancelar esta reserva.');
+
+        if ($reserva->estado === 'cancelada') {
+            return redirect()->route('cliente.reservas')->with('error', 'Esta reserva ya se encuentra cancelada.');
+        }
+
+        $reserva->update([
+            'estado' => 'cancelada',
+        ]);
+
+        return redirect()->route('cliente.reservas')->with(
+            'status',
+            "La reserva #RS-" . str_pad($reserva->id, 4, '0', STR_PAD_LEFT) . " ha sido cancelada exitosamente."
+        );
+    }
+
+    // Visualizar el comprobante / ticket de la reserva
+    public function ticketReserva(Reserva $reserva)
+    {
+        abort_unless($reserva->user_id === auth()->id(), 403, 'No tienes permiso para consultar este comprobante.');
+
+        $reserva->load('espacio.sede', 'user');
+
+        return view('cliente.ticket', compact('reserva'));
+    }
 }

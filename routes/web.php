@@ -46,6 +46,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reservas', [ClienteController::class, 'reservas'])->name('reservas');
         Route::get('/reservas/solicitar', [ClienteController::class, 'solicitarReserva'])->name('reservas.solicitar');
         Route::post('/reservas', [ClienteController::class, 'storeReserva'])->name('reservas.store');
+        Route::post('/reservas/{reserva}/cancelar', [ClienteController::class, 'cancelarReserva'])->name('reservas.cancelar');
+        Route::get('/reservas/{reserva}/ticket', [ClienteController::class, 'ticketReserva'])->name('reservas.ticket');
     });
 });
 
