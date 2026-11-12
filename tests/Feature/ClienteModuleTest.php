@@ -163,5 +163,122 @@ class ClienteModuleTest extends TestCase
         $response->assertSee('S/ 100.00');
         $response->assertSee('Confirmada');
     }
+
+    public function test_cliente_puede_filtrar_catalogo_por_tipo(): void
+    {
+        $this->actingAs($this->cliente);
+
+        $otroEspacio = Espacio::create([
+            'sede_id' => $this->espacio->sede_id,
+            'nombre' => 'Sala Ejecutiva VIP',
+            'tipo' => 'Empresarial',
+            'capacidad' => 15,
+            'precio_por_hora' => 70.00,
+            'estado' => 'disponible',
+        ]);
+
+        $response = $this->get(route('cliente.catalogo', ['tipo' => 'Empresarial']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Sala Ejecutiva VIP');
+        $response->assertDontSee('Cancha Sintética El Gol');
+    }
+
+    public function test_cliente_puede_cancelar_su_propia_reserva(): void
+    {
+        $this->actingAs($this->cliente);
+
+        $reserva = Reserva::create([
+            'user_id' => $this->cliente->id,
+            'espacio_id' => $this->espacio->id,
+            'fecha_inicio' => Carbon::now()->addDays(2)->setTime(10, 0),
+            'fecha_fin' => Carbon::now()->addDays(2)->setTime(12, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'estado' => 'confirmada',
+        ]);
+
+        $response = $this->post(route('cliente.reservas.cancelar', $reserva));
+
+        $response->assertRedirect(route('cliente.reservas'));
+        $response->assertSessionHas('status');
+
+        $this->assertDatabaseHas('reservas', [
+            'id' => $reserva->id,
+            'estado' => 'cancelada',
+        ]);
+    }
+
+    public function test_cliente_no_puede_cancelar_reserva_de_otro_usuario(): void
+    {
+        $otroUsuario = User::factory()->create(['role' => 'cliente']);
+
+        $reservaOtro = Reserva::create([
+            'user_id' => $otroUsuario->id,
+            'espacio_id' => $this->espacio->id,
+            'fecha_inicio' => Carbon::now()->addDays(2)->setTime(10, 0),
+            'fecha_fin' => Carbon::now()->addDays(2)->setTime(12, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'estado' => 'confirmada',
+        ]);
+
+        $this->actingAs($this->cliente);
+
+        $response = $this->post(route('cliente.reservas.cancelar', $reservaOtro));
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('reservas', [
+            'id' => $reservaOtro->id,
+            'estado' => 'confirmada',
+        ]);
+    }
+
+    public function test_cliente_puede_ver_comprobante_de_su_reserva(): void
+    {
+        $this->actingAs($this->cliente);
+
+        $reserva = Reserva::create([
+            'user_id' => $this->cliente->id,
+            'espacio_id' => $this->espacio->id,
+            'fecha_inicio' => Carbon::now()->addDays(2)->setTime(10, 0),
+            'fecha_fin' => Carbon::now()->addDays(2)->setTime(12, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'estado' => 'confirmada',
+        ]);
+
+        $response = $this->get(route('cliente.reservas.ticket', $reserva));
+
+        $response->assertStatus(200);
+        $response->assertSee('Comprobante');
+        $response->assertSee('Cancha Sintética El Gol');
+        $response->assertSee('S/ 100.00');
+    }
+
+    public function test_cliente_no_puede_ver_comprobante_de_otro_usuario(): void
+    {
+        $otroUsuario = User::factory()->create(['role' => 'cliente']);
+
+        $reservaOtro = Reserva::create([
+            'user_id' => $otroUsuario->id,
+            'espacio_id' => $this->espacio->id,
+            'fecha_inicio' => Carbon::now()->addDays(2)->setTime(10, 0),
+            'fecha_fin' => Carbon::now()->addDays(2)->setTime(12, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'estado' => 'confirmada',
+        ]);
+
+        $this->actingAs($this->cliente);
+
+        $response = $this->get(route('cliente.reservas.ticket', $reservaOtro));
+
+        $response->assertStatus(403);
+    }
 }
 
