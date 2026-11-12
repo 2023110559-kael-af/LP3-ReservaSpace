@@ -26,17 +26,36 @@ class ClienteController extends Controller
         return view('cliente.dashboard', compact('stats', 'proximasReservas'));
     }
 
-    // Catalogo de espacios disponibles para alquilar (Pendiente para conectar a BD en la universidad)
-    public function catalogo()
+    // Catalogo de espacios disponibles para alquilar (conectado a BD con filtros)
+    public function catalogo(Request $request)
     {
-        $espacios = [
-            ['id' => 1, 'nombre' => 'Cancha Sintética El Gol', 'sede' => 'Sede Amarilis', 'tipo' => 'Deportivo', 'capacidad' => 14, 'precio' => '50.00', 'descripcion' => 'Césped sintético FIFA con reflectores LED y camerinos.'],
-            ['id' => 2, 'nombre' => 'Sala de Conferencias Huánuco', 'sede' => 'Sede Central', 'tipo' => 'Empresarial', 'capacidad' => 40, 'precio' => '80.00', 'descripcion' => 'Equipada con proyector 4K, audio inalámbrico y aire acondicionado.'],
-            ['id' => 3, 'nombre' => 'Auditorio Los Incas', 'sede' => 'Sede Amarilis', 'tipo' => 'Eventos', 'capacidad' => 120, 'precio' => '150.00', 'descripcion' => 'Escenario para ponencias, graduaciones y eventos corporativos.'],
-            ['id' => 4, 'nombre' => 'Coworking Espacio Creativo', 'sede' => 'Sede Pillco Marca', 'tipo' => 'Coworking', 'capacidad' => 10, 'precio' => '25.00', 'descripcion' => 'Mesas compartidas con internet fibra óptica y barra de café.'],
-        ];
+        $query = Espacio::with('sede')->where('estado', 'disponible');
 
-        return view('cliente.catalogo', compact('espacios'));
+        if ($request->filled('tipo') && $request->tipo !== 'todos') {
+            $query->where('tipo', $request->tipo);
+        }
+
+        if ($request->filled('sede_id') && $request->sede_id !== 'todas') {
+            $query->where('sede_id', $request->sede_id);
+        }
+
+        if ($request->filled('q')) {
+            $search = '%' . trim($request->q) . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('nombre', 'like', $search)
+                  ->orWhere('descripcion', 'like', $search)
+                  ->orWhereHas('sede', function ($sq) use ($search) {
+                      $sq->where('nombre', 'like', $search)
+                        ->orWhere('ciudad', 'like', $search);
+                  });
+            });
+        }
+
+        $espacios = $query->orderBy('nombre')->get();
+        $sedes = \App\Models\Sede::where('estado', 'activa')->orderBy('nombre')->get();
+        $tipos = ['Deportivo', 'Empresarial', 'Eventos', 'Coworking'];
+
+        return view('cliente.catalogo', compact('espacios', 'sedes', 'tipos'));
     }
 
     // Formulario para solicitar una reserva
