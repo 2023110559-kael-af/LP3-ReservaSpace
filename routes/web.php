@@ -10,6 +10,7 @@ Route::view('/', 'welcome')->name('home');
 Route::middleware(['auth'])->group(function () {
     // Redireccion segun el rol del usuario autenticado
     Route::get('dashboard', function () {
+        /** @var \App\Models\User $user */
         $user = auth()->user();
 
         if ($user->isAdmin()) {

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Espacio;
 use App\Models\Reserva;
+use App\Models\Sede;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -12,6 +14,7 @@ class ClienteController extends Controller
     // Panel de bienvenida y resumen del cliente
     public function dashboard()
     {
+        /** @var User $user */
         $user = auth()->user();
         $reservas = $user->reservas()->with('espacio.sede')->latest('id')->get();
 
@@ -52,7 +55,7 @@ class ClienteController extends Controller
         }
 
         $espacios = $query->orderBy('nombre')->get();
-        $sedes = \App\Models\Sede::where('estado', 'activa')->orderBy('nombre')->get();
+        $sedes = Sede::where('estado', 'activa')->orderBy('nombre')->get();
         $tipos = ['Deportivo', 'Empresarial', 'Eventos', 'Coworking'];
 
         return view('cliente.catalogo', compact('espacios', 'sedes', 'tipos'));
@@ -116,7 +119,9 @@ class ClienteController extends Controller
     // Tabla con el historial de reservas del cliente (conectado a BD)
     public function reservas()
     {
-        $reservas = auth()->user()->reservas()->with('espacio.sede')->latest('id')->get();
+        /** @var User $user */
+        $user = auth()->user();
+        $reservas = $user->reservas()->with('espacio.sede')->latest('id')->get();
 
         return view('cliente.reservas', compact('reservas'));
     }
