@@ -78,6 +78,11 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasMany(Reserva::class);
     }
+
+    public function proveedor()
+    {
+        return $this->hasOne(Proveedor::class);
+    }
 }
 
 

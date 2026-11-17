@@ -2,62 +2,131 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Espacio;
+use App\Models\Proveedor;
+use App\Models\Sede;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ProveedorController extends Controller
 {
-    // Panel principal para el proveedor de espacios
+    /**
+     * Obtener o asociar el perfil de proveedor para el usuario autenticado
+     */
+    protected function getProveedor(): Proveedor
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        return $user->proveedor ?? Proveedor::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'nombre_comercial' => $user->name . ' Espacios S.A.C.',
+                'ruc' => '20' . str_pad((string) $user->id, 9, '5', STR_PAD_LEFT),
+                'telefono' => $user->telefono ?? '987654321',
+                'estado' => 'activo',
+            ]
+        );
+    }
+
+    /**
+     * Panel principal para el proveedor de espacios con métricas reales
+     */
     public function dashboard()
     {
+        $proveedor = $this->getProveedor();
+        $sedes = $proveedor->sedes()->with('espacios.reservas.user')->get();
+        $espacios = $sedes->flatMap->espacios;
+        $reservas = $espacios->flatMap->reservas->sortByDesc('id');
+
         $stats = [
-            'sedes' => 2,
-            'espacios' => 6,
-            'reservas_mes' => 18,
-            'ingresos' => '2,450.00',
+            'sedes' => $sedes->count(),
+            'espacios' => $espacios->count(),
+            'reservas_mes' => $reservas->whereIn('estado', ['confirmada', 'completada'])->count(),
+            'ingresos' => number_format($reservas->whereIn('estado', ['confirmada', 'completada'])->sum('total'), 2),
         ];
 
-        $ultimasReservas = [
-            ['id' => 101, 'espacio' => 'Cancha Sintética El Gol', 'cliente' => 'Juan Pérez', 'fecha' => '10/11/2026 18:00', 'total' => '50.00', 'estado' => 'confirmada'],
-            ['id' => 102, 'espacio' => 'Auditorio Los Incas', 'cliente' => 'Colegio San Luis', 'fecha' => '12/11/2026 09:00', 'total' => '300.00', 'estado' => 'pendiente'],
-            ['id' => 103, 'espacio' => 'Coworking Espacio Creativo', 'cliente' => 'María Rojas', 'fecha' => '14/11/2026 15:00', 'total' => '75.00', 'estado' => 'confirmada'],
-        ];
+        $ultimasReservas = $reservas->take(5);
 
         return view('proveedor.dashboard', compact('stats', 'ultimasReservas'));
     }
 
-    // Listado de los espacios del proveedor
+    /**
+     * Listado de los espacios del proveedor desde la BD
+     */
     public function espacios()
     {
-        $espacios = [
-            ['id' => 1, 'nombre' => 'Cancha Sintética El Gol', 'sede' => 'Sede Amarilis', 'tipo' => 'Deportivo', 'capacidad' => 14, 'precio' => '50.00', 'estado' => 'disponible'],
-            ['id' => 2, 'nombre' => 'Sala de Conferencias Huánuco', 'sede' => 'Sede Central', 'tipo' => 'Empresarial', 'capacidad' => 40, 'precio' => '80.00', 'estado' => 'disponible'],
-            ['id' => 3, 'nombre' => 'Auditorio Los Incas', 'sede' => 'Sede Amarilis', 'tipo' => 'Eventos', 'capacidad' => 120, 'precio' => '150.00', 'estado' => 'mantenimiento'],
-            ['id' => 4, 'nombre' => 'Coworking Espacio Creativo', 'sede' => 'Sede Pillco Marca', 'tipo' => 'Coworking', 'capacidad' => 10, 'precio' => '25.00', 'estado' => 'disponible'],
-        ];
+        $proveedor = $this->getProveedor();
+        $sedesIds = $proveedor->sedes()->pluck('id');
+        $espacios = Espacio::with('sede')->whereIn('sede_id', $sedesIds)->orderBy('id', 'desc')->get();
 
         return view('proveedor.espacios', compact('espacios'));
     }
 
-    // Formulario para publicar un nuevo espacio
+    /**
+     * Formulario para publicar un nuevo espacio
+     */
     public function crearEspacio()
     {
-        $sedes = ['Sede Amarilis', 'Sede Central', 'Sede Pillco Marca'];
+        $proveedor = $this->getProveedor();
+        $sedes = $proveedor->sedes()->where('estado', 'activa')->get();
+
+        // Si no cuenta con sedes registradas, se asocia una sede inicial en Huánuco
+        if ($sedes->isEmpty()) {
+            $sedeInicial = Sede::create([
+                'proveedor_id' => $proveedor->id,
+                'nombre' => 'Sede Central Huánuco',
+                'direccion' => 'Jr. Dos de Mayo 450',
+                'ciudad' => 'Huánuco',
+                'estado' => 'activa',
+            ]);
+            $sedes = collect([$sedeInicial]);
+        }
+
         $tipos = ['Deportivo', 'Empresarial', 'Eventos', 'Coworking'];
 
         return view('proveedor.crear-espacio', compact('sedes', 'tipos'));
     }
 
-    // Guardado simulado de espacio
+    /**
+     * Guardado real del nuevo espacio en la base de datos
+     */
     public function storeEspacio(Request $request)
     {
-        $request->validate([
+        $proveedor = $this->getProveedor();
+        $sedesValidas = $proveedor->sedes()->pluck('id')->toArray();
+
+        $validated = $request->validate([
             'nombre' => 'required|string|max:255',
-            'sede' => 'required|string',
-            'tipo' => 'required|string',
-            'capacidad' => 'required|integer|min:1',
-            'precio_por_hora' => 'required|numeric|min:0',
+            'sede_id' => 'required|integer|in:' . implode(',', $sedesValidas),
+            'tipo' => 'required|string|in:Deportivo,Empresarial,Eventos,Coworking',
+            'capacidad' => 'required|integer|min:1|max:500',
+            'precio_por_hora' => 'required|numeric|min:5|max:1000',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'nombre.required' => 'El nombre del espacio es obligatorio.',
+            'sede_id.required' => 'Debes seleccionar una sede asignada.',
+            'sede_id.in' => 'La sede seleccionada no pertenece a tu perfil.',
+            'tipo.required' => 'El tipo de espacio es obligatorio.',
+            'capacidad.required' => 'Indica la capacidad máxima.',
+            'capacidad.min' => 'La capacidad mínima es de 1 persona.',
+            'precio_por_hora.required' => 'La tarifa por hora es obligatoria.',
+            'precio_por_hora.min' => 'La tarifa mínima es de S/ 5.00 por hora.',
         ]);
 
-        return redirect()->route('proveedor.espacios')->with('status', 'Espacio publicado con exito (simulacion Hito 1).');
+        $espacio = Espacio::create([
+            'sede_id' => $validated['sede_id'],
+            'nombre' => $validated['nombre'],
+            'tipo' => $validated['tipo'],
+            'capacidad' => $validated['capacidad'],
+            'precio_por_hora' => $validated['precio_por_hora'],
+            'descripcion' => $validated['descripcion'] ?? 'Espacio completamente acondicionado y disponible para alquiler en Huánuco.',
+            'estado' => 'disponible',
+        ]);
+
+        return redirect()->route('proveedor.espacios')->with(
+            'status',
+            "¡El espacio \"{$espacio->nombre}\" ha sido publicado exitosamente en el sistema!"
+        );
     }
 }
