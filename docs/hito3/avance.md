@@ -10,7 +10,6 @@
 
 ### Cálculo de Porcentaje de Avance
 
-$$\text{Avance Total} = \sum (\text{Peso} \times \text{Cumplimiento}) = 75.0\%$$
 
 | N.º | Funcionalidad del Módulo | Peso (%) | Cumplimiento (%) | Aporte Ponderado (%) | Commit o PR | Observaciones y Justificación |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
