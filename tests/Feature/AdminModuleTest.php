@@ -1,0 +1,108 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminModuleTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->create([
+            'name' => 'Super Admin',
+            'email' => 'admin@reservaspace.com',
+            'role' => 'admin',
+            'estado' => 'activo',
+        ]);
+    }
+
+    public function test_cliente_no_puede_entrar_al_panel_de_administrador(): void
+    {
+        $cliente = User::factory()->create(['role' => 'cliente']);
+        $this->actingAs($cliente);
+
+        $response = $this->get(route('admin.dashboard'));
+        $response->assertStatus(403);
+    }
+
+    public function test_administrador_puede_ver_dashboard_con_metricas(): void
+    {
+        $this->actingAs($this->admin);
+
+        $response = $this->get(route('admin.dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Panel de Control - Administrador');
+        $response->assertSee('Total Usuarios');
+        $response->assertSee('Espacios Publicados');
+    }
+
+    public function test_administrador_puede_listar_usuarios_de_la_base_de_datos(): void
+    {
+        User::factory()->create([
+            'name' => 'Lucía Fernández',
+            'email' => 'lucia@test.com',
+            'role' => 'proveedor',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $response = $this->get(route('admin.usuarios'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Gestión de Usuarios');
+        $response->assertSee('Lucía Fernández');
+        $response->assertSee('lucia@test.com');
+    }
+
+    public function test_administrador_puede_registrar_un_nuevo_usuario_en_la_base_de_datos(): void
+    {
+        $this->actingAs($this->admin);
+
+        $payload = [
+            'name' => 'Nuevo Proveedor Huánuco',
+            'email' => 'nuevoproveedor@gmail.com',
+            'role' => 'proveedor',
+            'telefono' => '955443322',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ];
+
+        $response = $this->post(route('admin.usuarios.store'), $payload);
+
+        $response->assertRedirect(route('admin.usuarios'));
+        $response->assertSessionHas('status');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'nuevoproveedor@gmail.com',
+            'role' => 'proveedor',
+        ]);
+
+        $this->assertDatabaseHas('proveedores', [
+            'nombre_comercial' => 'Nuevo Proveedor Huánuco Espacios S.A.C.',
+        ]);
+    }
+
+    public function test_administrador_no_puede_registrar_usuario_con_correo_duplicado(): void
+    {
+        $this->actingAs($this->admin);
+
+        $response = $this->post(route('admin.usuarios.store'), [
+            'name' => 'Duplicado',
+            'email' => 'admin@reservaspace.com',
+            'role' => 'cliente',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+    }
+}
