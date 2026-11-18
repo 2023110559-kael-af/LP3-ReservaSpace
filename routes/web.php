@@ -30,6 +30,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/usuarios', [AdminController::class, 'usuarios'])->name('usuarios');
         Route::get('/usuarios/crear', [AdminController::class, 'crearUsuario'])->name('usuarios.crear');
         Route::post('/usuarios', [AdminController::class, 'storeUsuario'])->name('usuarios.store');
+        Route::post('/usuarios/{user}/toggle', [AdminController::class, 'toggleEstado'])->name('usuarios.toggle');
     });
 
     // Rutas para proveedor

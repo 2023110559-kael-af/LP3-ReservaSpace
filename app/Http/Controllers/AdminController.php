@@ -30,13 +30,44 @@ class AdminController extends Controller
     }
 
     /**
-     * Tabla de gestión de usuarios conectados a la base de datos
+     * Tabla de gestión de usuarios conectados a la base de datos con filtros
      */
-    public function usuarios()
+    public function usuarios(Request $request)
     {
-        $usuarios = User::orderBy('id', 'asc')->get();
+        $query = User::query();
+
+        if ($request->filled('role') && $request->role !== 'todos') {
+            $query->where('role', $request->role);
+        }
+
+        if ($request->filled('q')) {
+            $search = '%' . trim($request->q) . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', $search)
+                  ->orWhere('email', 'like', $search)
+                  ->orWhere('telefono', 'like', $search);
+            });
+        }
+
+        $usuarios = $query->orderBy('id', 'asc')->get();
 
         return view('admin.usuarios', compact('usuarios'));
+    }
+
+    /**
+     * Alternar estado del usuario (activo <-> suspendido)
+     */
+    public function toggleEstado(User $user)
+    {
+        abort_if($user->id === auth()->id(), 403, 'No puedes suspender tu propia cuenta de administrador.');
+
+        $nuevoEstado = $user->estado === 'activo' ? 'suspendido' : 'activo';
+        $user->update(['estado' => $nuevoEstado]);
+
+        return redirect()->route('admin.usuarios')->with(
+            'status',
+            "El estado del usuario \"{$user->name}\" se actualizó a: " . ucfirst($nuevoEstado) . "."
+        );
     }
 
     /**
