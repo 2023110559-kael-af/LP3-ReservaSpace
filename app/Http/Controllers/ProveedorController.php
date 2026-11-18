@@ -129,4 +129,64 @@ class ProveedorController extends Controller
             "¡El espacio \"{$espacio->nombre}\" ha sido publicado exitosamente en el sistema!"
         );
     }
+
+    /**
+     * Alternar el estado de disponibilidad del espacio (disponible <-> mantenimiento)
+     */
+    public function toggleEstado(Espacio $espacio)
+    {
+        $proveedor = $this->getProveedor();
+        $sedesValidas = $proveedor->sedes()->pluck('id')->toArray();
+
+        abort_unless(in_array($espacio->sede_id, $sedesValidas), 403, 'No tienes autorización para gestionar este espacio.');
+
+        $nuevoEstado = $espacio->estado === 'disponible' ? 'mantenimiento' : 'disponible';
+        $espacio->update(['estado' => $nuevoEstado]);
+
+        return redirect()->route('proveedor.espacios')->with(
+            'status',
+            "El estado del espacio \"{$espacio->nombre}\" ahora es: " . ucfirst($nuevoEstado) . "."
+        );
+    }
+
+    /**
+     * Listado de las sedes registradas por el proveedor
+     */
+    public function sedes()
+    {
+        $proveedor = $this->getProveedor();
+        $sedes = $proveedor->sedes()->withCount('espacios')->get();
+
+        return view('proveedor.sedes', compact('sedes'));
+    }
+
+    /**
+     * Registro de una nueva sede comercial en Huánuco
+     */
+    public function storeSede(Request $request)
+    {
+        $proveedor = $this->getProveedor();
+
+        $validated = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'direccion' => 'required|string|max:255',
+            'ciudad' => 'nullable|string|max:100',
+        ], [
+            'nombre.required' => 'El nombre de la sede es obligatorio.',
+            'direccion.required' => 'La dirección física de la sede es requerida.',
+        ]);
+
+        $sede = Sede::create([
+            'proveedor_id' => $proveedor->id,
+            'nombre' => $validated['nombre'],
+            'direccion' => $validated['direccion'],
+            'ciudad' => $validated['ciudad'] ?? 'Huánuco',
+            'estado' => 'activa',
+        ]);
+
+        return redirect()->route('proveedor.sedes')->with(
+            'status',
+            "¡La sede \"{$sede->nombre}\" fue registrada exitosamente!"
+        );
+    }
 }

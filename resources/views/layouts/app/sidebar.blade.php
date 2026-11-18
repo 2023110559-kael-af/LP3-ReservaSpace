@@ -25,6 +25,9 @@
                         <flux:sidebar.item icon="home" :href="route('proveedor.dashboard')" :current="request()->routeIs('proveedor.dashboard')" wire:navigate>
                             {{ __('Panel Principal') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="map-pin" :href="route('proveedor.sedes')" :current="request()->routeIs('proveedor.sedes*')" wire:navigate>
+                            {{ __('Mis Sedes') }}
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="building-office" :href="route('proveedor.espacios')" :current="request()->routeIs('proveedor.espacios*')" wire:navigate>
                             {{ __('Mis Espacios') }}
                         </flux:sidebar.item>

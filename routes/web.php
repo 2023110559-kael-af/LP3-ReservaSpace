@@ -38,6 +38,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/espacios', [ProveedorController::class, 'espacios'])->name('espacios');
         Route::get('/espacios/crear', [ProveedorController::class, 'crearEspacio'])->name('espacios.crear');
         Route::post('/espacios', [ProveedorController::class, 'storeEspacio'])->name('espacios.store');
+        Route::post('/espacios/{espacio}/toggle', [ProveedorController::class, 'toggleEstado'])->name('espacios.toggle');
+        Route::get('/sedes', [ProveedorController::class, 'sedes'])->name('sedes');
+        Route::post('/sedes', [ProveedorController::class, 'storeSede'])->name('sedes.store');
     });
 
     // Rutas para cliente
