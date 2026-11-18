@@ -134,4 +134,46 @@ class ProveedorModuleTest extends TestCase
 
         $response->assertSessionHasErrors(['nombre', 'sede_id', 'tipo', 'capacidad', 'precio_por_hora']);
     }
+
+    public function test_proveedor_puede_alternar_estado_de_disponibilidad_del_espacio(): void
+    {
+        $espacio = Espacio::create([
+            'sede_id' => $this->sede->id,
+            'nombre' => 'Sala Acústica',
+            'tipo' => 'Eventos',
+            'capacidad' => 30,
+            'precio_por_hora' => 70.00,
+            'estado' => 'disponible',
+        ]);
+
+        $this->actingAs($this->proveedorUser);
+
+        $response = $this->post(route('proveedor.espacios.toggle', $espacio));
+
+        $response->assertRedirect(route('proveedor.espacios'));
+        $this->assertDatabaseHas('espacios', [
+            'id' => $espacio->id,
+            'estado' => 'mantenimiento',
+        ]);
+    }
+
+    public function test_proveedor_puede_registrar_una_nueva_sede(): void
+    {
+        $this->actingAs($this->proveedorUser);
+
+        $payload = [
+            'nombre' => 'Complejo Deportivo Paucarbamba',
+            'direccion' => 'Jr. Huallaga 550',
+            'ciudad' => 'Huánuco',
+        ];
+
+        $response = $this->post(route('proveedor.sedes.store'), $payload);
+
+        $response->assertRedirect(route('proveedor.sedes'));
+        $this->assertDatabaseHas('sedes', [
+            'proveedor_id' => $this->proveedor->id,
+            'nombre' => 'Complejo Deportivo Paucarbamba',
+            'ciudad' => 'Huánuco',
+        ]);
+    }
 }

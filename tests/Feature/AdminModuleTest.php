@@ -105,4 +105,58 @@ class AdminModuleTest extends TestCase
 
         $response->assertSessionHasErrors(['email']);
     }
+
+    public function test_administrador_puede_filtrar_usuarios_por_rol(): void
+    {
+        User::factory()->create([
+            'name' => 'Cliente Filtro',
+            'email' => 'cliente_filtro@test.com',
+            'role' => 'cliente',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Proveedor Filtro',
+            'email' => 'proveedor_filtro@test.com',
+            'role' => 'proveedor',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $response = $this->get(route('admin.usuarios', ['role' => 'proveedor']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Proveedor Filtro');
+        $response->assertDontSee('Cliente Filtro');
+    }
+
+    public function test_administrador_puede_alternar_estado_del_usuario(): void
+    {
+        $usuario = User::factory()->create([
+            'name' => 'Usuario Para Suspender',
+            'estado' => 'activo',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $response = $this->post(route('admin.usuarios.toggle', $usuario));
+
+        $response->assertRedirect(route('admin.usuarios'));
+        $this->assertDatabaseHas('users', [
+            'id' => $usuario->id,
+            'estado' => 'suspendido',
+        ]);
+    }
+
+    public function test_administrador_no_puede_suspender_su_propia_cuenta(): void
+    {
+        $this->actingAs($this->admin);
+
+        $response = $this->post(route('admin.usuarios.toggle', $this->admin));
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('users', [
+            'id' => $this->admin->id,
+            'estado' => 'activo',
+        ]);
+    }
 }
