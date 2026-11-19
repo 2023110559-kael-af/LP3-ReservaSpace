@@ -3,7 +3,7 @@
 **Proyecto:** ReservaSpace - Plataforma de Alquiler y Reserva de Espacios  
 **Docente:** Mg. Omar Sulca Correa  
 **Estudiante:** Marco Antonio Acosta Falcón  
-**Fecha de Avance:** 18 de noviembre de 2026  
+**Fecha de Avance:** 19 de noviembre de 2026  
 **Avance Total Calculado:** **75.0%** (Supera el mínimo del 70% requerido)
 
 ---
