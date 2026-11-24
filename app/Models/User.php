@@ -83,6 +83,11 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasOne(Proveedor::class);
     }
+
+    public function resenas()
+    {
+        return $this->hasMany(Resena::class);
+    }
 }
 
 

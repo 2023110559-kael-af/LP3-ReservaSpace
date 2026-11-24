@@ -35,4 +35,9 @@ class Reserva extends Model
     {
         return $this->belongsTo(Espacio::class);
     }
+
+    public function resena()
+    {
+        return $this->hasOne(Resena::class);
+    }
 }

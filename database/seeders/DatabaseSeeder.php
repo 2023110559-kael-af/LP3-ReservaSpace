@@ -148,5 +148,27 @@ class DatabaseSeeder extends Seeder
             'comentarios' => 'Mesa cerca a ventana para reunión.',
             'estado' => 'confirmada',
         ]);
+
+        // 6. Reserva completada con calificación y reseña previa
+        $reservaCompletada = Reserva::create([
+            'user_id' => $cliente->id,
+            'espacio_id' => $espacio1->id,
+            'fecha_inicio' => Carbon::now()->subDays(2)->setTime(18, 0, 0),
+            'fecha_fin' => Carbon::now()->subDays(2)->setTime(20, 0, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'comentarios' => 'Uso nocturno de la cancha sintética.',
+            'estado' => 'completada',
+        ]);
+
+        \App\Models\Resena::create([
+            'reserva_id' => $reservaCompletada->id,
+            'user_id' => $cliente->id,
+            'espacio_id' => $espacio1->id,
+            'puntuacion' => 5,
+            'comentario' => '¡Excelente cancha sintética! Muy buena iluminación LED y camerinos impecables.',
+            'created_at' => Carbon::now()->subDay(),
+        ]);
     }
 }

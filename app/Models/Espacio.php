@@ -33,4 +33,14 @@ class Espacio extends Model
     {
         return $this->hasMany(Reserva::class);
     }
+
+    public function resenas()
+    {
+        return $this->hasMany(Resena::class);
+    }
+
+    public function calificacionPromedio(): float
+    {
+        return (float) ($this->resenas()->avg('puntuacion') ?? 0.0);
+    }
 }
