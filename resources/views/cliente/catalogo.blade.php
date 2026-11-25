@@ -93,6 +93,25 @@
                                     <p class="text-xs text-slate-500 dark:text-slate-400">
                                         📍 {{ $espacio->sede?->nombre ?? 'Sede Central' }} · <span class="text-slate-400">{{ $espacio->sede?->ciudad ?? 'Huánuco' }}</span>
                                     </p>
+
+                                    <!-- Valoración de clientes con estrellas -->
+                                    <div class="mt-2 flex items-center gap-1.5 text-xs">
+                                        @if(($espacio->resenas_count ?? 0) > 0)
+                                            <div class="flex items-center text-amber-500 text-sm leading-none">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    @if($i <= round($espacio->resenas_avg_puntuacion ?? 0))
+                                                        <span>★</span>
+                                                    @else
+                                                        <span class="text-slate-300 dark:text-zinc-600">★</span>
+                                                    @endif
+                                                @endfor
+                                            </div>
+                                            <span class="font-bold text-slate-800 dark:text-slate-200">{{ number_format($espacio->resenas_avg_puntuacion ?? 0, 1) }}</span>
+                                            <span class="text-slate-400">({{ $espacio->resenas_count }} {{ $espacio->resenas_count == 1 ? 'opinión' : 'opiniones' }})</span>
+                                        @else
+                                            <span class="text-xs text-slate-400">★ Nuevo (sin valoraciones)</span>
+                                        @endif
+                                    </div>
                                 </div>
                                 <span class="text-right">
                                     <span class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">S/ {{ number_format($espacio->precio_por_hora, 2) }}</span>

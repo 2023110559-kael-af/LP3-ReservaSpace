@@ -138,6 +138,24 @@
                 </table>
             </div>
 
+            <!-- Calificación y reseña del cliente (si existe) -->
+            @if($reserva->resena)
+                <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50/50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Tu Calificación de este Espacio</span>
+                        <div class="flex items-center text-amber-500 text-sm">
+                            @for($i = 1; $i <= 5; $i++)
+                                <span>{{ $i <= $reserva->resena->puntuacion ? '★' : '☆' }}</span>
+                            @endfor
+                            <span class="ml-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">({{ $reserva->resena->puntuacion }}/5 estrellas)</span>
+                        </div>
+                    </div>
+                    @if($reserva->resena->comentario)
+                        <p class="mt-2 text-xs italic text-slate-600 dark:text-slate-300">"{{ $reserva->resena->comentario }}"</p>
+                    @endif
+                </div>
+            @endif
+
             <!-- Pie de comprobante con validador de seguridad -->
             <div class="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-slate-500">
                 <div>

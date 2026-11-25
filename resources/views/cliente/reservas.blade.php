@@ -76,6 +76,16 @@
                                     </td>
                                     <td class="py-3 px-4 text-right">
                                         <div class="flex items-center justify-end gap-3">
+                                            @if($reserva->resena)
+                                                <span class="inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-600 dark:bg-amber-950/40 dark:text-amber-400" title="{{ $reserva->resena->comentario ?? 'Sin comentario' }}">
+                                                    ★ {{ $reserva->resena->puntuacion }}/5
+                                                </span>
+                                            @elseif($reserva->estado !== 'cancelada')
+                                                <button type="button" onclick="document.getElementById('modal-calificar-{{ $reserva->id }}').showModal()" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-500 dark:text-amber-400">
+                                                    ★ Calificar
+                                                </button>
+                                            @endif
+
                                             <a href="{{ route('cliente.reservas.ticket', $reserva) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400" title="Ver Comprobante">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -91,6 +101,41 @@
                                                 </form>
                                             @endif
                                         </div>
+
+                                        @if(!$reserva->resena && $reserva->estado !== 'cancelada')
+                                            <!-- Dialog modal para calificar -->
+                                            <dialog id="modal-calificar-{{ $reserva->id }}" class="rounded-xl border border-slate-200 bg-white p-6 shadow-xl backdrop:bg-slate-900/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white max-w-md w-full">
+                                                <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+                                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Calificar "{{ $reserva->espacio?->nombre }}"</h3>
+                                                    <button type="button" onclick="document.getElementById('modal-calificar-{{ $reserva->id }}').close()" class="text-slate-400 hover:text-slate-600">&times;</button>
+                                                </div>
+                                                <form method="POST" action="{{ route('cliente.reservas.calificar', $reserva) }}" class="mt-4 space-y-4 text-left">
+                                                    @csrf
+                                                    <div>
+                                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Puntuación (1 a 5 estrellas)</label>
+                                                        <select name="puntuacion" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                                                            <option value="5" selected>⭐⭐⭐⭐⭐ (5 - Excelente)</option>
+                                                            <option value="4">⭐⭐⭐⭐ (4 - Muy bueno)</option>
+                                                            <option value="3">⭐⭐⭐ (3 - Bueno / Regular)</option>
+                                                            <option value="2">⭐⭐ (2 - Puede mejorar)</option>
+                                                            <option value="1">⭐ (1 - Deficiente)</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Comentario u opinión (opcional)</label>
+                                                        <textarea name="comentario" rows="3" placeholder="¿Cómo estuvo el espacio y la atención en la sede?" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"></textarea>
+                                                    </div>
+                                                    <div class="flex justify-end gap-2 pt-2">
+                                                        <button type="button" onclick="document.getElementById('modal-calificar-{{ $reserva->id }}').close()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800">
+                                                            Cerrar
+                                                        </button>
+                                                        <button type="submit" class="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 shadow-sm">
+                                                            Guardar Calificación
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </dialog>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach

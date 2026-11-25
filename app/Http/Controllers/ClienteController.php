@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Espacio;
+use App\Models\Resena;
 use App\Models\Reserva;
 use App\Models\Sede;
 use App\Models\User;
@@ -29,10 +30,13 @@ class ClienteController extends Controller
         return view('cliente.dashboard', compact('stats', 'proximasReservas'));
     }
 
-    // Catalogo de espacios disponibles para alquilar (conectado a BD con filtros)
+    // Catalogo de espacios disponibles para alquilar (conectado a BD con filtros y calificaciones)
     public function catalogo(Request $request)
     {
-        $query = Espacio::with('sede')->where('estado', 'disponible');
+        $query = Espacio::with('sede', 'resenas.user')
+            ->withAvg('resenas', 'puntuacion')
+            ->withCount('resenas')
+            ->where('estado', 'disponible');
 
         if ($request->filled('tipo') && $request->tipo !== 'todos') {
             $query->where('tipo', $request->tipo);
@@ -116,14 +120,47 @@ class ClienteController extends Controller
         );
     }
 
-    // Tabla con el historial de reservas del cliente (conectado a BD)
+    // Tabla con el historial de reservas del cliente (conectado a BD con resenas)
     public function reservas()
     {
         /** @var User $user */
         $user = auth()->user();
-        $reservas = $user->reservas()->with('espacio.sede')->latest('id')->get();
+        $reservas = $user->reservas()->with('espacio.sede', 'resena')->latest('id')->get();
 
         return view('cliente.reservas', compact('reservas'));
+    }
+
+    // Registrar o actualizar calificacion y resena de una reserva
+    public function calificarReserva(Request $request, Reserva $reserva)
+    {
+        abort_unless($reserva->user_id === auth()->id(), 403, 'No tienes permiso para calificar esta reserva.');
+
+        if ($reserva->resena) {
+            return redirect()->route('cliente.reservas')->with('error', 'Esta reserva ya ha sido calificada.');
+        }
+
+        $validated = $request->validate([
+            'puntuacion' => 'required|integer|min:1|max:5',
+            'comentario' => 'nullable|string|max:500',
+        ], [
+            'puntuacion.required' => 'Debes asignar una puntuación de 1 a 5 estrellas.',
+            'puntuacion.min' => 'La puntuación mínima es de 1 estrella.',
+            'puntuacion.max' => 'La puntuación máxima es de 5 estrellas.',
+        ]);
+
+        Resena::create([
+            'reserva_id' => $reserva->id,
+            'user_id' => auth()->id(),
+            'espacio_id' => $reserva->espacio_id,
+            'puntuacion' => (int) $validated['puntuacion'],
+            'comentario' => $validated['comentario'] ?? null,
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('cliente.reservas')->with(
+            'status',
+            "¡Muchas gracias! Tu calificación de {$validated['puntuacion']} estrellas para \"{$reserva->espacio->nombre}\" fue registrada exitosamente."
+        );
     }
 
     // Cancelar una reserva si pertenece al usuario y esta activa
@@ -150,7 +187,7 @@ class ClienteController extends Controller
     {
         abort_unless($reserva->user_id === auth()->id(), 403, 'No tienes permiso para consultar este comprobante.');
 
-        $reserva->load('espacio.sede', 'user');
+        $reserva->load('espacio.sede', 'user', 'resena');
 
         return view('cliente.ticket', compact('reserva'));
     }
