@@ -74,6 +74,7 @@
                                 <th class="py-3 px-4">Dirección</th>
                                 <th class="py-3 px-4">Espacios</th>
                                 <th class="py-3 px-4">Estado</th>
+                                <th class="py-3 px-4 text-right">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
@@ -92,6 +93,34 @@
                                             <span class="size-1.5 rounded-full bg-emerald-600"></span>
                                             Activa
                                         </span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <button type="button" onclick="document.getElementById('modal-editar-sede-{{ $sede->id }}').showModal()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800">
+                                            Editar
+                                        </button>
+
+                                        <dialog id="modal-editar-sede-{{ $sede->id }}" class="rounded-xl border border-slate-200 bg-white p-6 shadow-xl backdrop:bg-slate-900/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white max-w-md w-full text-left">
+                                            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+                                                <h3 class="text-base font-bold text-slate-900 dark:text-white">Editar Sede</h3>
+                                                <button type="button" onclick="document.getElementById('modal-editar-sede-{{ $sede->id }}').close()" class="text-slate-400 hover:text-slate-600">&times;</button>
+                                            </div>
+                                            <form method="POST" action="{{ route('proveedor.sedes.update', $sede) }}" class="mt-4 space-y-4">
+                                                @csrf
+                                                @method('PUT')
+                                                <div>
+                                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Nombre de la Sede</label>
+                                                    <input type="text" name="nombre" value="{{ $sede->nombre }}" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Dirección Física</label>
+                                                    <input type="text" name="direccion" value="{{ $sede->direccion }}" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                                                </div>
+                                                <div class="flex justify-end gap-2 pt-2">
+                                                    <button type="button" onclick="document.getElementById('modal-editar-sede-{{ $sede->id }}').close()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300">Cancelar</button>
+                                                    <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 shadow-sm">Actualizar</button>
+                                                </div>
+                                            </form>
+                                        </dialog>
                                     </td>
                                 </tr>
                             @endforeach

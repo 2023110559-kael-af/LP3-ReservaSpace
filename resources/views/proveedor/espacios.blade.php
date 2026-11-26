@@ -63,14 +63,26 @@
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-right">
-                                        <form method="POST" action="{{ route('proveedor.espacios.toggle', $espacio) }}" class="inline">
-                                            @csrf
-                                            <button type="submit" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors
-                                                {{ $espacio->estado === 'disponible' ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300' }}"
-                                                title="Cambiar disponibilidad de este espacio">
-                                                {{ $espacio->estado === 'disponible' ? 'Poner Mantenimiento' : 'Habilitar' }}
-                                            </button>
-                                        </form>
+                                        <div class="flex items-center justify-end gap-2">
+                                            <a href="{{ route('proveedor.espacios.editar', $espacio) }}" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800" title="Editar detalles del espacio">
+                                                Editar
+                                            </a>
+                                            <form method="POST" action="{{ route('proveedor.espacios.toggle', $espacio) }}" class="inline">
+                                                @csrf
+                                                <button type="submit" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors
+                                                    {{ $espacio->estado === 'disponible' ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300' }}"
+                                                    title="Cambiar disponibilidad de este espacio">
+                                                    {{ $espacio->estado === 'disponible' ? 'Poner Mantenimiento' : 'Habilitar' }}
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ route('proveedor.espacios.eliminar', $espacio) }}" onsubmit="return confirm('¿Seguro que deseas eliminar definitivamente el espacio \'{{ $espacio->nombre }}\'?')" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40" title="Eliminar espacio">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

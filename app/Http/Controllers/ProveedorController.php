@@ -189,4 +189,108 @@ class ProveedorController extends Controller
             "¡La sede \"{$sede->nombre}\" fue registrada exitosamente!"
         );
     }
+
+    /**
+     * Formulario para editar un espacio existente
+     */
+    public function editarEspacio(Espacio $espacio)
+    {
+        $proveedor = $this->getProveedor();
+        $sedesValidas = $proveedor->sedes()->pluck('id')->toArray();
+
+        abort_unless(in_array($espacio->sede_id, $sedesValidas), 403, 'No tienes autorización para editar este espacio.');
+
+        $sedes = $proveedor->sedes()->where('estado', 'activa')->get();
+        $tipos = ['Deportivo', 'Empresarial', 'Eventos', 'Coworking'];
+
+        return view('proveedor.editar-espacio', compact('espacio', 'sedes', 'tipos'));
+    }
+
+    /**
+     * Actualizar los datos del espacio en la base de datos
+     */
+    public function updateEspacio(Request $request, Espacio $espacio)
+    {
+        $proveedor = $this->getProveedor();
+        $sedesValidas = $proveedor->sedes()->pluck('id')->toArray();
+
+        abort_unless(in_array($espacio->sede_id, $sedesValidas), 403, 'No tienes autorización para editar este espacio.');
+
+        $validated = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'sede_id' => 'required|integer|in:' . implode(',', $sedesValidas),
+            'tipo' => 'required|string|in:Deportivo,Empresarial,Eventos,Coworking',
+            'capacidad' => 'required|integer|min:1|max:500',
+            'precio_por_hora' => 'required|numeric|min:5|max:1000',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'nombre.required' => 'El nombre del espacio es obligatorio.',
+            'sede_id.required' => 'Debes seleccionar una sede asignada.',
+            'sede_id.in' => 'La sede seleccionada no pertenece a tu perfil.',
+            'tipo.required' => 'El tipo de espacio es obligatorio.',
+            'capacidad.required' => 'Indica la capacidad máxima.',
+            'precio_por_hora.required' => 'La tarifa por hora es requerida.',
+        ]);
+
+        $espacio->update($validated);
+
+        return redirect()->route('proveedor.espacios')->with(
+            'status',
+            "¡El espacio \"{$espacio->nombre}\" fue actualizado correctamente!"
+        );
+    }
+
+    /**
+     * Eliminar un espacio si no cuenta con reservas activas
+     */
+    public function eliminarEspacio(Espacio $espacio)
+    {
+        $proveedor = $this->getProveedor();
+        $sedesValidas = $proveedor->sedes()->pluck('id')->toArray();
+
+        abort_unless(in_array($espacio->sede_id, $sedesValidas), 403, 'No tienes autorización para eliminar este espacio.');
+
+        $tieneReservasActivas = $espacio->reservas()->whereIn('estado', ['confirmada', 'pendiente'])->exists();
+
+        if ($tieneReservasActivas) {
+            return redirect()->route('proveedor.espacios')->with(
+                'error',
+                "No es posible eliminar \"{$espacio->nombre}\" porque tiene reservas activas programadas. Puedes cambiar su estado a Mantenimiento."
+            );
+        }
+
+        $nombre = $espacio->nombre;
+        $espacio->delete();
+
+        return redirect()->route('proveedor.espacios')->with(
+            'status',
+            "El espacio \"{$nombre}\" ha sido eliminado exitosamente del catálogo."
+        );
+    }
+
+    /**
+     * Actualizar los datos de una sede
+     */
+    public function updateSede(Request $request, Sede $sede)
+    {
+        $proveedor = $this->getProveedor();
+        abort_unless($sede->proveedor_id === $proveedor->id, 403, 'No tienes autorización para editar esta sede.');
+
+        $validated = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'direccion' => 'required|string|max:255',
+            'ciudad' => 'nullable|string|max:100',
+        ]);
+
+        $sede->update([
+            'nombre' => $validated['nombre'],
+            'direccion' => $validated['direccion'],
+            'ciudad' => $validated['ciudad'] ?? 'Huánuco',
+        ]);
+
+        return redirect()->route('proveedor.sedes')->with(
+            'status',
+            "La sede \"{$sede->nombre}\" fue actualizada exitosamente."
+        );
+    }
 }
