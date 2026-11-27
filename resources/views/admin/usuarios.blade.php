@@ -103,17 +103,22 @@
                                     </span>
                                 </td>
                                 <td class="py-3 px-4 text-right">
-                                    @if ($user->id !== auth()->id())
-                                        <form method="POST" action="{{ route('admin.usuarios.toggle', $user) }}" onsubmit="return confirm('¿Seguro que deseas cambiar el estado de {{ $user->name }}?')" class="inline">
-                                            @csrf
-                                            <button type="submit" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors
-                                                {{ $user->estado === 'activo' ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300' }}">
-                                                {{ $user->estado === 'activo' ? 'Suspender' : 'Activar' }}
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="text-xs text-slate-400 italic">Cuenta activa</span>
-                                    @endif
+                                    <div class="flex items-center justify-end gap-2">
+                                        <a href="{{ route('admin.usuarios.editar', $user) }}" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800" title="Editar usuario">
+                                            Editar
+                                        </a>
+                                        @if ($user->id !== auth()->id())
+                                            <form method="POST" action="{{ route('admin.usuarios.toggle', $user) }}" onsubmit="return confirm('¿Seguro que deseas cambiar el estado de {{ $user->name }}?')" class="inline">
+                                                @csrf
+                                                <button type="submit" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors
+                                                    {{ $user->estado === 'activo' ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300' }}">
+                                                    {{ $user->estado === 'activo' ? 'Suspender' : 'Activar' }}
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-400 italic">Cuenta activa</span>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

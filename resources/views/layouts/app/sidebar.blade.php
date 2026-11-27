@@ -19,6 +19,9 @@
                         <flux:sidebar.item icon="users" :href="route('admin.usuarios')" :current="request()->routeIs('admin.usuarios*')" wire:navigate>
                             {{ __('Gestión de Usuarios') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="chart-bar" :href="route('admin.reportes')" :current="request()->routeIs('admin.reportes*')" wire:navigate>
+                            {{ __('Reportes Globales') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.group>
                 @elseif (auth()->check() && auth()->user()->isProveedor())
                     <flux:sidebar.group heading="Mi Negocio" class="grid">

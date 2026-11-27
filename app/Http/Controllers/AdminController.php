@@ -125,4 +125,90 @@ class AdminController extends Controller
             "¡El usuario \"{$user->name}\" (#{$user->id}) fue registrado exitosamente con rol " . ucfirst($user->role) . "!"
         );
     }
+
+    /**
+     * Formulario para editar un usuario existente
+     */
+    public function editarUsuario(User $user)
+    {
+        return view('admin.editar-usuario', compact('user'));
+    }
+
+    /**
+     * Actualizar los datos y rol de un usuario
+     */
+    public function updateUsuario(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'role' => 'required|in:admin,proveedor,cliente',
+            'telefono' => 'nullable|string|max:20',
+        ], [
+            'name.required' => 'El nombre completo es obligatorio.',
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.unique' => 'Este correo ya pertenece a otro usuario.',
+            'role.required' => 'Selecciona un rol válido.',
+        ]);
+
+        if ($user->id === auth()->id() && $validated['role'] !== 'admin') {
+            return redirect()->route('admin.usuarios')->with(
+                'error',
+                'Por motivos de seguridad, no puedes quitarte a ti mismo el rol de Administrador.'
+            );
+        }
+
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'telefono' => $validated['telefono'] ?? null,
+        ]);
+
+        // Si se cambia a rol proveedor y no tiene perfil comercial, se inicializa
+        if ($user->role === 'proveedor' && !$user->proveedor) {
+            Proveedor::create([
+                'user_id' => $user->id,
+                'nombre_comercial' => $user->name . ' Espacios S.A.C.',
+                'ruc' => '20' . str_pad((string)$user->id, 9, '7', STR_PAD_LEFT),
+                'telefono' => $user->telefono ?? '987654321',
+                'estado' => 'activo',
+            ]);
+        }
+
+        return redirect()->route('admin.usuarios')->with(
+            'status',
+            "¡Los datos del usuario \"{$user->name}\" fueron actualizados exitosamente!"
+        );
+    }
+
+    /**
+     * Vista de reportes y analíticas globales del sistema
+     */
+    public function reportes()
+    {
+        $stats = [
+            'usuarios' => User::count(),
+            'espacios' => Espacio::count(),
+            'sedes' => Sede::count(),
+            'reservas' => Reserva::count(),
+            'ingresos_totales' => Reserva::whereIn('estado', ['confirmada', 'completada'])->sum('total'),
+            'reservas_confirmadas' => Reserva::where('estado', 'confirmada')->count(),
+            'reservas_completadas' => Reserva::where('estado', 'completada')->count(),
+            'reservas_canceladas' => Reserva::where('estado', 'cancelada')->count(),
+        ];
+
+        $espaciosPopulares = Espacio::withCount('reservas')
+            ->with('sede')
+            ->orderBy('reservas_count', 'desc')
+            ->take(5)
+            ->get();
+
+        $ultimasReservas = Reserva::with('user', 'espacio.sede')
+            ->latest('id')
+            ->take(10)
+            ->get();
+
+        return view('admin.reportes', compact('stats', 'espaciosPopulares', 'ultimasReservas'));
+    }
 }
