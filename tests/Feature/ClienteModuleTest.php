@@ -280,5 +280,68 @@ class ClienteModuleTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    public function test_cliente_puede_calificar_una_reserva_con_estrellas_y_comentario(): void
+    {
+        $reserva = Reserva::create([
+            'user_id' => $this->cliente->id,
+            'espacio_id' => $this->espacio->id,
+            'fecha_inicio' => Carbon::now()->subDays(1)->setTime(10, 0),
+            'fecha_fin' => Carbon::now()->subDays(1)->setTime(12, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'estado' => 'completada',
+        ]);
+
+        $this->actingAs($this->cliente);
+
+        $response = $this->post(route('cliente.reservas.calificar', $reserva), [
+            'puntuacion' => 5,
+            'comentario' => 'Excelente cancha e instalaciones de primera en Amarilis.',
+        ]);
+
+        $response->assertRedirect(route('cliente.reservas'));
+        $response->assertSessionHas('status');
+
+        $this->assertDatabaseHas('resenas', [
+            'reserva_id' => $reserva->id,
+            'user_id' => $this->cliente->id,
+            'espacio_id' => $this->espacio->id,
+            'puntuacion' => 5,
+            'comentario' => 'Excelente cancha e instalaciones de primera en Amarilis.',
+        ]);
+    }
+
+    public function test_cliente_no_puede_calificar_dos_veces_la_misma_reserva(): void
+    {
+        $reserva = Reserva::create([
+            'user_id' => $this->cliente->id,
+            'espacio_id' => $this->espacio->id,
+            'fecha_inicio' => Carbon::now()->subDays(1)->setTime(10, 0),
+            'fecha_fin' => Carbon::now()->subDays(1)->setTime(12, 0),
+            'horas' => 2,
+            'total' => 100.00,
+            'metodo_pago' => 'yape',
+            'estado' => 'completada',
+        ]);
+
+        \App\Models\Resena::create([
+            'reserva_id' => $reserva->id,
+            'user_id' => $this->cliente->id,
+            'espacio_id' => $this->espacio->id,
+            'puntuacion' => 4,
+            'comentario' => 'Primera calificación.',
+        ]);
+
+        $this->actingAs($this->cliente);
+
+        $response = $this->post(route('cliente.reservas.calificar', $reserva), [
+            'puntuacion' => 5,
+            'comentario' => 'Intento de segunda calificación.',
+        ]);
+
+        $response->assertSessionHas('error');
+    }
 }
 

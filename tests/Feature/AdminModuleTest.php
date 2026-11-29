@@ -159,4 +159,40 @@ class AdminModuleTest extends TestCase
             'estado' => 'activo',
         ]);
     }
+
+    public function test_administrador_puede_editar_datos_de_un_usuario(): void
+    {
+        $usuario = User::factory()->create([
+            'name' => 'Nombre Antiguo',
+            'email' => 'antiguo@test.com',
+            'role' => 'cliente',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $response = $this->put(route('admin.usuarios.update', $usuario), [
+            'name' => 'Nombre Actualizado',
+            'email' => 'actualizado@test.com',
+            'role' => 'proveedor',
+            'telefono' => '998877665',
+        ]);
+
+        $response->assertRedirect(route('admin.usuarios'));
+        $this->assertDatabaseHas('users', [
+            'id' => $usuario->id,
+            'name' => 'Nombre Actualizado',
+            'role' => 'proveedor',
+        ]);
+    }
+
+    public function test_administrador_puede_ver_pantalla_de_reportes(): void
+    {
+        $this->actingAs($this->admin);
+
+        $response = $this->get(route('admin.reportes'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Reportes y Analíticas');
+        $response->assertSee('Ingresos Totales');
+    }
 }

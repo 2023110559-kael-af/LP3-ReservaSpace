@@ -176,4 +176,55 @@ class ProveedorModuleTest extends TestCase
             'ciudad' => 'Huánuco',
         ]);
     }
+
+    public function test_proveedor_puede_editar_un_espacio_existente(): void
+    {
+        $espacio = Espacio::create([
+            'sede_id' => $this->sede->id,
+            'nombre' => 'Cancha Vieja',
+            'tipo' => 'Deportivo',
+            'capacidad' => 10,
+            'precio_por_hora' => 40.00,
+            'estado' => 'disponible',
+        ]);
+
+        $this->actingAs($this->proveedorUser);
+
+        $response = $this->put(route('proveedor.espacios.update', $espacio), [
+            'nombre' => 'Cancha Renovada Champions',
+            'sede_id' => $this->sede->id,
+            'tipo' => 'Deportivo',
+            'capacidad' => 16,
+            'precio_por_hora' => 65.00,
+            'descripcion' => 'Recientemente renovada con reflectores LED.',
+        ]);
+
+        $response->assertRedirect(route('proveedor.espacios'));
+        $this->assertDatabaseHas('espacios', [
+            'id' => $espacio->id,
+            'nombre' => 'Cancha Renovada Champions',
+            'precio_por_hora' => 65.00,
+        ]);
+    }
+
+    public function test_proveedor_puede_eliminar_espacio_sin_reservas_activas(): void
+    {
+        $espacio = Espacio::create([
+            'sede_id' => $this->sede->id,
+            'nombre' => 'Espacio a Eliminar',
+            'tipo' => 'Coworking',
+            'capacidad' => 5,
+            'precio_por_hora' => 20.00,
+            'estado' => 'disponible',
+        ]);
+
+        $this->actingAs($this->proveedorUser);
+
+        $response = $this->delete(route('proveedor.espacios.eliminar', $espacio));
+
+        $response->assertRedirect(route('proveedor.espacios'));
+        $this->assertDatabaseMissing('espacios', [
+            'id' => $espacio->id,
+        ]);
+    }
 }
