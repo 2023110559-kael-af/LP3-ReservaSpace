@@ -6,6 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
+ * @property int $id
+ * @property int $user_id
+ * @property string $nombre_comercial
+ * @property string $ruc
+ * @property string|null $telefono
+ * @property string $estado
+ * @property-read \App\Models\User $user
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Sede> $sedes
  * @mixin \Illuminate\Database\Eloquent\Builder
  */
 class Proveedor extends Model

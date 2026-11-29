@@ -15,7 +15,7 @@ class ProveedorController extends Controller
      */
     protected function getProveedor(): Proveedor
     {
-        /** @var User $user */
+        /** @var \App\Models\User $user */
         $user = auth()->user();
 
         return $user->proveedor ?? Proveedor::firstOrCreate(

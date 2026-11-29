@@ -6,6 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
+ * @property int $id
+ * @property int $reserva_id
+ * @property int $user_id
+ * @property int $espacio_id
+ * @property int $puntuacion
+ * @property string|null $comentario
+ * @property string $created_at
+ * @property-read \App\Models\User $user
+ * @property-read \App\Models\Espacio $espacio
+ * @property-read \App\Models\Reserva $reserva
  * @mixin \Illuminate\Database\Eloquent\Builder
  */
 class Resena extends Model

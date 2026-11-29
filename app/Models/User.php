@@ -19,16 +19,22 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string $role
+ * @property string|null $telefono
+ * @property string $estado
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property-read \App\Models\Proveedor|null $proveedor
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Reserva> $reservas
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Resena> $resenas
  * @mixin \Illuminate\Database\Eloquent\Builder
  * @method \Illuminate\Database\Eloquent\Relations\HasMany reservas()
+ * @method \Illuminate\Database\Eloquent\Relations\HasOne proveedor()
+ * @method \Illuminate\Database\Eloquent\Relations\HasMany resenas()
  */
 #[Fillable(['name', 'email', 'password', 'role', 'telefono', 'estado', 'email_verified_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]

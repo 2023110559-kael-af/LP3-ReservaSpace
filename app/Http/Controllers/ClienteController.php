@@ -15,7 +15,7 @@ class ClienteController extends Controller
     // Panel de bienvenida y resumen del cliente
     public function dashboard()
     {
-        /** @var User $user */
+        /** @var \App\Models\User $user */
         $user = auth()->user();
         $reservas = $user->reservas()->with('espacio.sede')->latest('id')->get();
 
@@ -123,7 +123,7 @@ class ClienteController extends Controller
     // Tabla con el historial de reservas del cliente (conectado a BD con resenas)
     public function reservas()
     {
-        /** @var User $user */
+        /** @var \App\Models\User $user */
         $user = auth()->user();
         $reservas = $user->reservas()->with('espacio.sede', 'resena')->latest('id')->get();
 

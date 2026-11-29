@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
+ * @property int $id
+ * @property int $sede_id
+ * @property string $nombre
+ * @property string $tipo
+ * @property int $capacidad
+ * @property float $precio_por_hora
+ * @property string|null $descripcion
+ * @property string $estado
+ * @property-read \App\Models\Sede $sede
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Reserva> $reservas
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Resena> $resenas
  * @mixin \Illuminate\Database\Eloquent\Builder
  */
 class Espacio extends Model
