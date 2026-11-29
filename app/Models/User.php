@@ -64,19 +64,22 @@ class User extends Authenticatable implements PasskeyUser
         $initials = Str::initials($this->name, true);
 
         return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
+            ? Str::substr($initials, 0, 1) . Str::substr($initials, -1)
             : $initials;
     }
 
     public $timestamps = false;
 
-    public function isAdmin(): bool{
+    public function isAdmin(): bool
+    {
         return $this->role === 'admin';
     }
-    public function isProveedor(): bool{
-            return $this->role === 'proveedor';
-        }
-    public function isCliente(): bool{
+    public function isProveedor(): bool
+    {
+        return $this->role === 'proveedor';
+    }
+    public function isCliente(): bool
+    {
         return $this->role === 'cliente';
     }
 
@@ -95,12 +98,3 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(Resena::class);
     }
 }
-
-
-
-
-
-
-
-
-
