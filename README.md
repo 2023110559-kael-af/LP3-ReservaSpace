@@ -4,7 +4,7 @@ Proyecto desarrollado para la asignatura de **Lenguaje de Programación III**
 **Docente:** Mg. Omar Sulca Correa (`omar.sulca@udh.edu.pe`)  
 **Universidad:** Universidad de Huánuco (UDH)  
 **Estudiante:** Marco Antonio Acosta Falcón (`2023110559@udh.edu.pe`)  
-**Repositorio Privado:** [https://github.com/2023110559-kael-af/LP3-ReservaSpace](https://github.com/2023110559-kael-af/LP3-ReservaSpace)  
+**Repositorio Público:** [https://github.com/2023110559-kael-af/LP3-ReservaSpace](https://github.com/2023110559-kael-af/LP3-ReservaSpace)  
 
 ---
 
@@ -45,10 +45,10 @@ El sistema cuenta con un seeder configurado con un usuario de prueba para cada t
 
 ## 4. Estructura de Documentación y Evidencias
 
-- 🎨 **Paleta de Branding:** [`docs/branding.md`](docs/branding.md) (Anexo B)
-- 🗺️ **Matriz de Navegación:** [`docs/matriz-navegacion.md`](docs/matriz-navegacion.md) (Anexo A)
-- 📝 **Bitácora de Desarrollo:** [`docs/bitacora.md`](docs/bitacora.md) y [`docs/bitacora.docx`](docs/bitacora.docx) (Anexo C)
-- 📸 **Capturas de Pantalla:** [`docs/evidencias/`](docs/evidencias/)
+- **Paleta de Branding:** [`docs/branding.md`](docs/branding.md) (Anexo B)
+- **Matriz de Navegación:** [`docs/matriz-navegacion.md`](docs/matriz-navegacion.md) (Anexo A)
+- **Bitácora de Desarrollo:** [`docs/bitacora.md`](docs/bitacora.md) y [`docs/bitacora.docx`](docs/bitacora.docx) (Anexo C)
+- **Capturas de Pantalla:** [`docs/evidencias/`](docs/evidencias/)
 
 ---
 
